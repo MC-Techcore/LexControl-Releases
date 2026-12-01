@@ -1,0 +1,8 @@
+/* V13: compact comparison summary; no comparison logic changes. */
+#results #stats{grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:10px;margin:12px 0 8px}
+#results #stats>.cmpMetric{min-height:86px;padding:10px 12px}
+#results #stats>.cmpMetric:nth-child(5){--metric:#64748b}
+#results #stats>.cmpMetric:nth-child(6){--metric:#2563a6}
+#results #stats>p{grid-column:1/-1;margin:0;padding:9px 12px;background:#f4f7fa;border:1px solid #dce4eb;border-radius:6px;font-size:12px;line-height:1.5;color:#526779}
+@media(max-width:1150px){#results #stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#results #stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
