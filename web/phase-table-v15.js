@@ -25,14 +25,14 @@ export function phaseTable(lines){
   if(marker){if(!phase.test(marker)||rows.has(marker))return null;row=[[],[],[],[]];rows.set(marker,row)}
   if(!row)return null;
   for(let c=0;c<4;c++)if(groups[c].length){
-   const text=norm(groups[c].map(i=>i.text).join(' '));
+   const text=norm(groups[c].map((item,i,all)=>{const prev=all[i-1];return (prev&&item.x-prev.x-prev.width>Math.max(.8,item.height*.12)?' ':'')+item.text}).join(''));
    row[c].push({text,n:l.n,page:l.page,source:l.source});
   }
  }
  if(rows.size<2||[...rows.values()].some(r=>r.some(c=>!c.length)))return null;
  return {start:h,end,rows};
 }
-export function cellText(ls){return norm(ls.map((l,i)=>i&&ls[i-1].text.endsWith('-')?l.text:l.text).join(' '))}
+export function cellText(ls){return norm(ls.map(l=>l.text).join(' '))}
 export function structuralAudit(a,b){
  const x=phaseTable(a),y=phaseTable(b);
  if(!x||!y||[...x.rows.keys()].join('|')!==[...y.rows.keys()].join('|'))return {status:'No reconocida con seguridad; conservar comparación textual'};
