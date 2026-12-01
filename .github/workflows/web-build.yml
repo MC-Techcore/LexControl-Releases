@@ -1,0 +1,33 @@
+name: Web PDF dependencies
+on:
+  push:
+    paths:
+      - '.github/workflows/web-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          mkdir -p /tmp/lexcontrol-pdf
+          cd /tmp/lexcontrol-pdf
+          npm install --ignore-scripts --no-audit --no-fund --save-exact pdfjs-dist@5.4.624
+          npm audit --omit=dev --audit-level=high
+      - run: |
+          mkdir -p web/vendor/pdf
+          cp /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/build/pdf.mjs web/vendor/pdf/
+          cp /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/build/pdf.worker.mjs web/vendor/pdf/
+          cp /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/LICENSE web/vendor/pdf/
+          cp -r /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm} web/vendor/pdf/
+          cp /tmp/lexcontrol-pdf/package-lock.json web/vendor/pdf/package-lock.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/vendor/pdf
+          git diff --cached --quiet || git commit -m 'Vendor PDF.js local assets'
+          git push
