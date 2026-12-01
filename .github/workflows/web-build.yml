@@ -39,5 +39,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add web/vendor/pdf web/vendor/ocr
           git diff --cached --quiet || git commit -m 'Vendor PDF.js local assets'
-          git pull --rebase origin main
-          git push
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push; then exit 0; fi
+            sleep 5
+          done
+          exit 1
