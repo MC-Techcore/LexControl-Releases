@@ -1,0 +1,7 @@
+#results #stats.cmpSummary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:stretch;margin:12px 0 8px}
+#results #stats .cmpMetric{min-height:0;padding:10px 12px}
+#results #stats .cmpMetric:nth-child(5){--metric:#64748b}
+#results #stats .cmpMetric:nth-child(6){--metric:#2563a6}
+#reviewNote p{margin:0 0 12px;padding:8px 12px;background:#f4f7fa;border:1px solid #dce4eb;border-radius:6px;font-size:12px;line-height:1.5;color:#526779}
+@media(max-width:1150px){#results #stats.cmpSummary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#results #stats.cmpSummary{grid-template-columns:repeat(2,minmax(0,1fr))}}
