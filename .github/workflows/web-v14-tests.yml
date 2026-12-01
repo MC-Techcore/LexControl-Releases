@@ -1,0 +1,36 @@
+name: Web V14 regression
+on:
+  push:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-v14-tests.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-default-type=module --check web/app-v14.js
+      - run: node --experimental-default-type=module --check web/pdf-v14.js
+      - run: |
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {comparePDF,findings} from './web/diff-pdf-v14.js';
+          const lines=(texts)=>texts.map((text,i)=>({text,n:i+1,page:1,y:400,pageHeight:800,source:'digital'}));
+          for(const [a,b,changed] of [
+            [['Texto idéntico'],['Texto idéntico'],false],
+            [['Monto 100 pesos'],['Monto 200 pesos'],true],
+            [['PMI- RMP'],['PMI-RMP'],true],
+            [['Uno dos tres'],['Uno dos tres cuatro'],true],
+            [['Uno dos tres'],['Uno tres'],true]
+          ]){
+            const audit={};const result=comparePDF(lines(a),lines(b),audit);
+            assert.equal(findings(result).length>0,changed);
+            assert.equal(audit.sequenceCoverage.original.verified,true);
+            assert.equal(audit.sequenceCoverage.modified.verified,true);
+          }
+          console.log('5 regression cases passed');
+          JS
