@@ -14,12 +14,14 @@ export function phaseTable(lines){
  for(const l of lines.slice(h+1,end)){
   if(!l.items?.length||l.source!=='digital')return null;
   let groups=[[],[],[],[]];
+  let prev=null,c=null;
   for(const item of l.items){
    if(!item.text.trim())continue;
    // Assign by start coordinate, not by gap between adjacent glyphs.
-   let c=cuts.filter(x=>item.x>=x).length;
+   const candidate=cuts.filter(x=>item.x>=x).length;
+   if(prev===null||(candidate!==c&&item.x-prev.x-prev.width>8))c=candidate;
    // A text run can extend across a midpoint; only its start is used.
-   groups[c].push(item);
+   groups[c].push(item);prev=item;
   }
   const marker=norm(groups[0].map(i=>i.text).join(' '));
   if(marker){if(!phase.test(marker)||rows.has(marker))return null;row=[[],[],[],[]];rows.set(marker,row)}
