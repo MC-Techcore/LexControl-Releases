@@ -1,4 +1,4 @@
-name: Web PDF dependencies
+name: Web PDF and OCR dependencies
 on:
   push:
     paths:
@@ -19,7 +19,7 @@ jobs:
       - run: |
           mkdir -p /tmp/lexcontrol-pdf
           cd /tmp/lexcontrol-pdf
-          npm install --ignore-scripts --no-audit --no-fund --save-exact pdfjs-dist@5.4.624
+          npm install --ignore-scripts --no-audit --no-fund --save-exact pdfjs-dist@5.4.624 tesseract.js@6.0.1 tesseract.js-core@6.0.0 @tesseract.js-data/spa@1.0.0 @tesseract.js-data/eng@1.0.0
           npm audit --omit=dev --audit-level=high
       - run: |
           mkdir -p web/vendor/pdf
@@ -28,9 +28,16 @@ jobs:
           cp /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/LICENSE web/vendor/pdf/
           cp -r /tmp/lexcontrol-pdf/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm} web/vendor/pdf/
           cp /tmp/lexcontrol-pdf/package-lock.json web/vendor/pdf/package-lock.json
+          mkdir -p web/vendor/ocr/lang
+          cp /tmp/lexcontrol-pdf/node_modules/tesseract.js/dist/{tesseract.min.js,worker.min.js} web/vendor/ocr/
+          cp /tmp/lexcontrol-pdf/node_modules/tesseract.js-core/tesseract-core*.wasm* web/vendor/ocr/
+          for lang in spa eng; do
+            cp /tmp/lexcontrol-pdf/node_modules/@tesseract.js-data/$lang/4.0.0_best_int/$lang.traineddata.gz web/vendor/ocr/lang/
+          done
+          cp /tmp/lexcontrol-pdf/node_modules/tesseract.js/LICENSE.md web/vendor/ocr/ 2>/dev/null || cp /tmp/lexcontrol-pdf/node_modules/tesseract.js/LICENSE web/vendor/ocr/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add web/vendor/pdf
+          git add web/vendor/pdf web/vendor/ocr
           git diff --cached --quiet || git commit -m 'Vendor PDF.js local assets'
           git pull --rebase origin main
           git push
